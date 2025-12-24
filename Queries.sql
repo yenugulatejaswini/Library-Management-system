@@ -1,0 +1,109 @@
+
+
+# 1. How many copies of the book titled "The Lost Tribe" are owned by the library branch whose name is "Sharpstown"? 
+
+
+SELECT 
+T2.book_Title as Book_Name,
+T1.book_copies_No_Of_Copies
+FROM tbl_book_copies AS T1
+JOIN
+    tbl_book AS T2 ON T1.book_copies_CopiesID = T2.book_BookID
+JOIN
+    tbl_library_branch AS T3 ON T1.book_copies_BranchID = T3.library_branch_BranchID
+WHERE
+    T2.book_Title LIKE 'The Lost Tribe' AND T3.library_branch_BranchName LIKE 'Sharpstown';
+    
+
+
+# 2. How many copies of the book titled "The Lost Tribe" are owned by each library branch?
+
+SELECT 
+    lb.library_branch_BranchName AS Branch_Name, 
+    bc.book_copies_No_Of_Copies AS Number_of_Copies
+FROM 
+    tbl_book_copies bc
+JOIN 
+    tbl_book b ON bc.book_copies_BookID = b.book_BookID
+JOIN 
+    tbl_library_branch lb ON bc.book_copies_BranchID = lb.library_branch_BranchID
+WHERE 
+    b.book_Title = 'The Lost Tribe';
+
+
+
+# 3. Retrieve the names of all borrowers who do not have any books checked out. 
+
+SELECT T1.borrower_BorrowerName
+FROM tbl_borrower AS T1
+LEFT JOIN tbl_book_loans AS T2 ON T1.borrower_CardNo = T2.book_loans_CardNo
+WHERE T2.book_loans_CardNo IS NULL;
+
+
+
+# 4. For each book that is loaned out from the "Sharpstown" branch and whose 
+   # DueDate is 2/3/18, retrieve the book title, the borrower's name, and the 
+   # borrower's address. 
+   
+SELECT
+    T1.book_Title,
+    T3.borrower_BorrowerName,
+    T3.borrower_BorrowerAddress
+FROM tbl_book AS T1
+JOIN tbl_book_loans AS T2 
+      ON T2.book_loans_BookID = T1.book_BookID
+JOIN tbl_borrower AS T3 
+      ON T2.book_loans_CardNo = T3.borrower_CardNo
+JOIN tbl_library_branch AS T4 
+      ON T2.book_loans_BranchID = T4.library_branch_BranchID
+WHERE T4.library_branch_BranchName = 'Sharpstown' 
+		AND T2.book_loans_BookID IS NOT NULL 
+        AND T2.book_loans_DueDate = '2/3/18';
+
+
+
+    
+    
+# 5. For each library branch, retrieve the branch name and the total number of books loaned out from that branch. 
+
+SELECT
+    T1.library_branch_BranchName,
+    COUNT(T2.book_loans_LoansID) AS Total_Books_Loaned
+FROM
+    tbl_library_branch AS T1
+JOIN
+    tbl_book_loans AS T2 ON T1.library_branch_BranchID = T2.book_loans_BranchID
+GROUP BY
+    T1.library_branch_BranchName;
+    
+    
+    
+# 6. Retrieve the names, addresses, and number of books checked out for all borrowers who have more than five books checked out. 
+
+SELECT
+    T1.borrower_BorrowerName,
+    T1.borrower_BorrowerAddress,
+    COUNT(T2.book_loans_LoansID) AS Number_of_Books_Checked_Out
+FROM tbl_borrower AS T1
+JOIN
+    tbl_book_loans AS T2 ON T1.borrower_CardNo = T2.book_loans_CardNo
+GROUP BY T1.borrower_CardNo
+HAVING COUNT(T2.book_loans_LoansID) > 5;
+
+
+
+# 7. For each book authored by "Stephen King", retrieve the title and the number of 
+    #copies owned by the library branch whose name is "Central". 
+
+SELECT
+    T1.book_Title,
+    T3.book_copies_No_Of_Copies
+FROM tbl_book AS T1
+JOIN
+    tbl_book_authors AS T2 ON T1.book_BookID = T2.book_authors_BookID
+JOIN
+    tbl_book_copies AS T3 ON T1.book_BookID = T3.book_copies_BookID
+JOIN
+    tbl_library_branch AS T4 ON T3.book_copies_BranchID = T4.library_branch_BranchID
+WHERE
+    T2.book_authors_AuthorName = 'Stephen King' AND T4.library_branch_BranchName = 'Central';
